@@ -44,8 +44,41 @@ fn question_3() {
         .expect("Failed to read file")
         .trim()
         .to_string();
-    println!("Question 3] part 1 = \"{}\" ", calculate_robot_distance(&real_program) );
+    println!(
+        "Question 3] part 1 = \"{}\" ",
+        calculate_robot_distance(&real_program)
+    );
 
+    assert_eq!(calculate_max_robot_distance("vrvbvg"), 33);
+    assert_eq!(calculate_max_robot_distance("groovyyoyo"), 55);
+
+    println!("Question 3] part 2 = \"{}\"",calculate_max_robot_distance(&real_program));
+}
+pub fn calculate_max_robot_distance(program: &str) -> usize {
+    let mut suboptimal_program = program.to_string();
+    let mut optimal_program = String::new();
+    let waypoints = "roygbv".chars().collect::<Vec<_>>();
+    let mut possible_decisions: Vec<(char, usize)> = vec![];
+
+    while !suboptimal_program.is_empty() {
+        possible_decisions.clear();
+        for possible_instruction in waypoints.iter().copied() {
+            optimal_program.push(possible_instruction);
+            let score = calculate_robot_distance(&optimal_program);
+            optimal_program.pop();
+            possible_decisions.push((possible_instruction, score));
+        }
+        possible_decisions.sort_by_key(|(_, score)| *score);
+        possible_decisions.reverse();
+        for (key, _dist) in possible_decisions.iter().copied() {
+            if let Some(position) = suboptimal_program.find(key) {
+                suboptimal_program.remove(position);
+                optimal_program.push(key);
+                break;
+            }
+        }
+    }
+    calculate_robot_distance(&optimal_program)
 }
 
 pub fn calculate_robot_distance(program: &str) -> usize {
