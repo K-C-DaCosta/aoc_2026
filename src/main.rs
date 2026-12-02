@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use aoc_2026::sorted_frequency_list_ascending;
 
 fn question_1() {
     let input_list = std::fs::read_to_string("./puzzle_inputs/problem1/input.txt")
@@ -29,22 +29,42 @@ fn question_2() {
         .product::<i32>();
     println!("[Question 2] most infrequent product = {product}");
 }
-fn sorted_frequency_list_ascending(input_list: &[i32]) -> Vec<(i32, i32)> {
-    let mut frequency_list = HashMap::<i32, i32>::new();
-    for &key in input_list {
-        frequency_list
-            .entry(key)
-            .and_modify(|val| *val += 1)
-            .or_insert(0);
-    }
-    let mut id_freq_list = frequency_list
-        .iter()
-        .map(|(&val, &freq)| (val, freq))
-        .collect::<Vec<_>>();
-    id_freq_list.sort_by_key(|(_, freq)| *freq);
-    id_freq_list
+
+fn question_3() {
+    let program = "obbvb";
+    assert_eq!(calculate_robot_distance(program), 16);
+    let program = "roygbv";
+    assert_eq!(calculate_robot_distance(program), 11);
+    let program = "vbgyor";
+    assert_eq!(calculate_robot_distance(program), 30);
+    let program = "vvvvvv";
+    assert_eq!(calculate_robot_distance(program), 35);
+
+    let real_program = std::fs::read_to_string("./puzzle_inputs/day2/input1.txt")
+        .expect("Failed to read file")
+        .trim()
+        .to_string();
+    println!("Question 3] part 1 = \"{}\" ", calculate_robot_distance(&real_program) );
+
 }
+
+pub fn calculate_robot_distance(program: &str) -> usize {
+    let waypoints = "roygbv".chars().collect::<Vec<_>>();
+    let get_waypoint = |k| waypoints[k % waypoints.len()];
+    let mut robot_position = 0;
+    for target in program.chars() {
+        if get_waypoint(robot_position) == target {
+            robot_position += 1;
+        }
+        while get_waypoint(robot_position) != target {
+            robot_position += 1;
+        }
+    }
+    robot_position
+}
+
 fn main() {
     question_1();
     question_2();
+    question_3();
 }
